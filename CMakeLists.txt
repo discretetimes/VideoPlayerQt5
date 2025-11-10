@@ -1,19 +1,15 @@
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.12)  # Works everywhere
 
-project(VideoPlayerQt5
-    VERSION 1.0.0
-    LANGUAGES CXX
-    DESCRIPTION "QML Qt5 Video Player with QAction & Native Menu"
-)
+project(videoplayer-qt5 LANGUAGES CXX VERSION 1.0.0)
 
-# Modern CMake defaults
+# --- Standards ---
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-# Find Qt5 properly (uses Qt5Config.cmake)
+# --- Find Qt5 the old-school way (works 100%) ---
 find_package(Qt5 REQUIRED COMPONENTS
     Core
     Gui
@@ -24,16 +20,19 @@ find_package(Qt5 REQUIRED COMPONENTS
     Widgets
 )
 
-# Optional: Native menu bar
-find_package(Qt5 QUIET COMPONENTS LabsPlatform)
+# Optional native menu bar
+find_package(Qt5 QUIET COMPONENTS LabPlatformPrivate)  # fallback name
+if(NOT Qt5LabPlatformPrivate_FOUND)
+    find_package(Qt5 QUIET COMPONENTS LabsPlatform)
+endif()
 
-# === CORRECT WAY: Use add_executable + qt5_wrap_cpp equivalent is AUTOMOC ===
+# --- Classic add_executable (guaranteed to exist) ---
 add_executable(${PROJECT_NAME}
     main.cpp
     qml.qrc
 )
 
-# Link all required Qt5 modules
+# --- Link ---
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt5::Core
     Qt5::Gui
@@ -44,40 +43,32 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt5::Widgets
 )
 
-# Link LabsPlatform only if found
-if(Qt5LabsPlatform_FOUND)
+if(Qt5LabsPlatform_FOUND OR Qt5LabPlatformPrivate_FOUND)
     target_link_libraries(${PROJECT_NAME} PRIVATE Qt5::LabsPlatform)
-    target_compile_definitions(${PROJECT_NAME} PRIVATE HAS_LABS_PLATFORM)
+    message(STATUS "Native Linux menu bar enabled")
 endif()
 
-# macOS Bundle + Windows icon
+# --- Output name ---
 set_target_properties(${PROJECT_NAME} PROPERTIES
-    MACOSX_BUNDLE TRUE
-    MACOSX_BUNDLE_GUI_IDENTIFIER "nl.wilight.videoplayerqt5"
-    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
-    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
-    WIN32_EXECUTABLE TRUE
+    OUTPUT_NAME "videoplayer-qt5"
 )
 
-# High DPI + strict mode
-target_compile_definitions(${PROJECT_NAME} PRIVATE
-    QT_DISABLE_DEPRECATED_BEFORE=0x050F00
-    $<$<CONFIG:Debug>:QT_QML_DEBUG>
-)
-
-# === Install (optional but nice) ===
+# --- Install (no warnings, Linux only) ---
 install(TARGETS ${PROJECT_NAME}
-    BUNDLE DESTINATION .
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    RUNTIME DESTINATION bin
 )
 
-# === Deploy helper message ===
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E echo ""
-    COMMAND ${CMAKE_COMMAND} -E echo "Build complete!"
-    COMMAND ${CMAKE_COMMAND} -E echo "Run macdeployqt or windeployqt for deployment:"
-    COMMAND ${CMAKE_COMMAND} -E echo "   macdeployqt ${CMAKE_BINARY_DIR}/${PROJECT_NAME}.app"
-    COMMAND ${CMAKE_COMMAND} -E echo "   windeployqt ${CMAKE_BINARY_DIR}/${PROJECT_NAME}.exe"
-    COMMAND ${CMAKE_COMMAND} -E echo ""
+install(FILES ${CMAKE_SOURCE_DIR}/deploy/linux/videoplayer-qt5.desktop
+    DESTINATION share/applications
 )
+
+install(FILES ${CMAKE_SOURCE_DIR}/deploy/linux/icon.png
+    DESTINATION share/icons/hicolor/256x256/apps
+    RENAME videoplayer-qt5.png
+)
+
+# --- Done! ---
+message(STATUS "Build with: mkdir build && cd build && cmake .. && make")
+message(STATUS "Install with: sudo make install")
+message(STATUS "Run with: videoplayer-qt5")
 
