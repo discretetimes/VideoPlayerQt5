@@ -14,6 +14,13 @@ ToolBar {
         spacing: 10
 
         ToolButton {
+            action: actions.openAction
+            display: AbstractButton.IconOnly
+            ToolTip.text: actions.openAction.text
+            ToolTip.visible: hovered
+        }
+
+        ToolButton {
             action: actions.playAction
         }
         ToolButton {
