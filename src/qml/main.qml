@@ -4,6 +4,8 @@ import QtQuick.Controls 2.15
 import QtQuick.Dialogs 1.3
 import QtMultimedia 5.15
 
+import QtQml 2.15
+
 ApplicationWindow {
     id: window
     width: 800

@@ -30,12 +30,13 @@ endif()
 add_executable(${PROJECT_NAME}
     src/main.cpp
     src/qml/qml.qrc
+    src/qml/icons.qrc
 )
 
 # --- Link ---
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt5::Core
-  Qt5::Gui
+    Qt5::Gui
     Qt5::Qml
     Qt5::Quick
     Qt5::QuickControls2
@@ -73,4 +74,3 @@ install(FILES ${CMAKE_SOURCE_DIR}/data/icons/icon.png
 message(STATUS "Build with: mkdir build && cd build && cmake .. && make")
 message(STATUS "Install with: sudo make install")
 message(STATUS "Run with: videoplayer-qt5")
-
