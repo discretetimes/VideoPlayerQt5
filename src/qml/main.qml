@@ -32,9 +32,10 @@ ApplicationWindow {
     // --- Visual Components ---
 
     // Use the new Header component
-    menuBar: Header {
-        actions: playerActions // Pass the actions to the header
-    }
+    // Open files and control in the footer
+    // menuBar: Header {
+    //    actions: playerActions // Pass the actions to the header
+    // }
 
     // Use the new Footer component
     footer: Footer {
@@ -97,7 +98,7 @@ ApplicationWindow {
 
         Text {
             anchors.centerIn: parent
-            text: "No video loaded\nUse File → Open Video..."
+            text: "No video loaded\nUse Open File button..."
             color: "white"
             font.pixelSize: 24
             horizontalAlignment: Text.AlignHCenter

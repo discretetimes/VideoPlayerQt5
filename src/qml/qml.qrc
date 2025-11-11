@@ -2,7 +2,6 @@
     <qresource prefix="/">
         <file>main.qml</file>
         <file>Actions.qml</file>
-        <file>Header.qml</file>
         <file>Footer.qml</file>
     </qresource>
 </RCC>
